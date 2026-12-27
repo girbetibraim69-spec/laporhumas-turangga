@@ -2564,6 +2564,25 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
       triggerAutoSave();
     }
 
+    function updateSlideFeather(val) {
+      const idx = appState.currentSlideIndex;
+      if (!appState.slideEdits[idx]) appState.slideEdits[idx] = {};
+      appState.slideEdits[idx].feather = parseInt(val, 10);
+      const badge = document.getElementById('featherValBadge');
+      if (badge) badge.innerText = `${val} px`;
+      renderReportSlideCanvas();
+      triggerAutoSave();
+    }
+
+    function updateSlidePan(type, val) {
+      const idx = appState.currentSlideIndex;
+      if (!appState.slideEdits[idx]) appState.slideEdits[idx] = {};
+      if (type === 'top') appState.slideEdits[idx].topPan = parseInt(val, 10);
+      if (type === 'bottom') appState.slideEdits[idx].bottomPan = parseInt(val, 10);
+      renderReportSlideCanvas();
+      triggerAutoSave();
+    }
+
     function updateSlideLut(val) {
       const idx = appState.currentSlideIndex;
       if (!appState.slideEdits[idx]) appState.slideEdits[idx] = {};
