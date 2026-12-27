@@ -324,7 +324,13 @@
             <!-- Pilihan Tema / Gaya Judul & Frame -->
             <div class="space-y-3">
               <div>
-                <label class="block text-xs font-bold text-slate-800 mb-1 app-label">Tema / Gaya Judul (Slide 1):</label>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-xs font-bold text-slate-800 app-label">Tema / Gaya Judul (Slide 1):</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                    <input type="checkbox" id="toggleShowReportFrame" checked onchange="appState.showReportFrame = this.checked; renderReportSlideCanvas(); triggerAutoSave();" class="w-3.5 h-3.5 rounded text-cyan-600 focus:ring-cyan-500 cursor-pointer">
+                    <span class="text-[11px] font-bold text-cyan-700">Tampilkan Judul</span>
+                  </label>
+                </div>
                 <select id="reportFrameSelect" onchange="appState.reportTemplate = this.value; recalculateSlidesFromPhotos(); triggerAutoSave();" class="w-full text-xs font-bold rounded-xl border border-slate-300 p-2.5 bg-white app-input">
                   <option value="turangga_glass">1. Kartu Kaca Turangga (Glassmorphism)</option>
                   <option value="bandung_bar_headline">2. Bandung Bar Gradasi (Berita / Headline)</option>
