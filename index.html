@@ -204,6 +204,13 @@
 
         <!-- TOMBOL HISTORI MINIMALIS IKON LONCENG -->
         <button id="navHistoryBellBtn" onclick="switchSection('history')" class="relative ml-2 p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-all shadow-sm flex items-center justify-center group" title="Buka Histori & Arsip Kegiatan">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+          </svg>
+          <span id="historyBadgeCount" class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-slate-900">0</span>
+        </button>
+      </div>
+
       <!-- Tab Navigasi Utama & Toggle Tema Cepat -->
       <div class="flex items-center gap-2">
         <div class="flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700/70">
@@ -349,6 +356,13 @@
                   <option value="custom_upload">15. Frame Kustom (Upload PNG)</option>
                 </select>
               </div>
+              <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 app-inner-box">
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-bold text-slate-700 app-label">Opacity / Transparansi Tema Judul:</span>
+                  <span id="cardOpacityBadge" class="font-mono font-bold text-cyan-600">78%</span>
+                </div>
+                <input type="range" id="cardOpacitySlider" min="0" max="100" value="78" oninput="updateCardOpacity(this.value)" class="w-full accent-cyan-600 cursor-pointer">
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[10px] font-bold text-slate-600 mb-0.5 app-label">Label Pembuka (Opsional):</label>
@@ -442,6 +456,10 @@
                   <input type="range" id="topPanSlider" min="-300" max="300" value="0" oninput="updateSlidePan('top', this.value)" class="w-full accent-cyan-600">
                 </div>
                 <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5 app-label">Geser Kanan/Kiri Foto Atas:</label>
+                  <input type="range" id="topPanXSlider" min="-300" max="300" value="0" oninput="updateSlidePanX('top', this.value)" class="w-full accent-cyan-600">
+                </div>
+                <div class="col-span-2">
                   <label class="block text-[10px] font-semibold text-slate-600 mb-0.5 app-label">Zoom Foto Atas:</label>
                   <input type="range" id="topZoomSlider" min="1.0" max="2.0" step="0.05" value="1.0" oninput="updateSlideZoom('top', this.value)" class="w-full accent-cyan-600">
                 </div>
@@ -450,6 +468,10 @@
                   <input type="range" id="bottomPanSlider" min="-300" max="300" value="0" oninput="updateSlidePan('bottom', this.value)" class="w-full accent-cyan-600">
                 </div>
                 <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5 app-label">Geser Kanan/Kiri Foto Bawah:</label>
+                  <input type="range" id="bottomPanXSlider" min="-300" max="300" value="0" oninput="updateSlidePanX('bottom', this.value)" class="w-full accent-cyan-600">
+                </div>
+                <div class="col-span-2">
                   <label class="block text-[10px] font-semibold text-slate-600 mb-0.5 app-label">Zoom Foto Bawah:</label>
                   <input type="range" id="bottomZoomSlider" min="1.0" max="2.0" step="0.05" value="1.0" oninput="updateSlideZoom('bottom', this.value)" class="w-full accent-cyan-600">
                 </div>
@@ -1062,7 +1084,7 @@
       slides: [{ photos: [] }],
       currentSlideIndex: 0,
       slideEdits: {
-        0: { topPan: 0, bottomPan: 0, topZoom: 1.0, bottomZoom: 1.0, feather: 320, lutFilter: 'normal' }
+        0: { topPan: 0, bottomPan: 0, topPanX: 0, bottomPanX: 0, topZoom: 1.0, bottomZoom: 1.0, feather: 320, lutFilter: 'normal' }
       },
       logos: [
         { id: 'turangga_default', name: 'Logo Turangga', img: null, pos: 'top-left', size: 56, offsetX: 52, offsetY: 42 },
@@ -1336,7 +1358,7 @@
       appState.titleItalic = false;
       appState.titleAlign = "balance";
       appState.slideEdits = {
-        0: { topPan: 0, bottomPan: 0, topZoom: 1.0, bottomZoom: 1.0, feather: 320, lutFilter: 'normal' }
+        0: { topPan: 0, bottomPan: 0, topPanX: 0, bottomPanX: 0, topZoom: 1.0, bottomZoom: 1.0, feather: 320, lutFilter: 'normal' }
       };
 
       if (document.getElementById('reportGlassTitleInput')) document.getElementById('reportGlassTitleInput').value = "bebersih lingkungan";
@@ -2365,7 +2387,7 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
 
       slides.forEach((_, idx) => {
         if (!appState.slideEdits[idx]) {
-          appState.slideEdits[idx] = { topPan: 0, bottomPan: 0, topZoom: 1.0, bottomZoom: 1.0, feather: 320, lutFilter: 'normal' };
+          appState.slideEdits[idx] = { topPan: 0, bottomPan: 0, topPanX: 0, bottomPanX: 0, topZoom: 1.0, bottomZoom: 1.0, feather: 320, lutFilter: 'normal' };
         }
       });
 
@@ -2443,13 +2465,15 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
     function loadSlideControls(idx) {
       const badge = document.getElementById('activeSlideBadge');
       if (badge) badge.innerText = `Slide ${idx + 1}`;
-      const conf = appState.slideEdits[idx] || { topPan: 0, bottomPan: 0, topZoom: 1.0, bottomZoom: 1.0, feather: 320, lutFilter: 'normal' };
+      const conf = appState.slideEdits[idx] || { topPan: 0, bottomPan: 0, topPanX: 0, bottomPanX: 0, topZoom: 1.0, bottomZoom: 1.0, feather: 320, lutFilter: 'normal' };
 
       if (document.getElementById('featherSlider')) document.getElementById('featherSlider').value = conf.feather;
       if (document.getElementById('featherValBadge')) document.getElementById('featherValBadge').innerText = `${conf.feather} px`;
-      if (document.getElementById('topPanSlider')) document.getElementById('topPanSlider').value = conf.topPan;
+      if (document.getElementById('topPanSlider')) document.getElementById('topPanSlider').value = conf.topPan || 0;
+      if (document.getElementById('topPanXSlider')) document.getElementById('topPanXSlider').value = conf.topPanX || 0;
       if (document.getElementById('topZoomSlider')) document.getElementById('topZoomSlider').value = conf.topZoom;
-      if (document.getElementById('bottomPanSlider')) document.getElementById('bottomPanSlider').value = conf.bottomPan;
+      if (document.getElementById('bottomPanSlider')) document.getElementById('bottomPanSlider').value = conf.bottomPan || 0;
+      if (document.getElementById('bottomPanXSlider')) document.getElementById('bottomPanXSlider').value = conf.bottomPanX || 0;
       if (document.getElementById('bottomZoomSlider')) document.getElementById('bottomZoomSlider').value = conf.bottomZoom;
       if (document.getElementById('slideLutSelect')) document.getElementById('slideLutSelect').value = conf.lutFilter;
     }
@@ -2583,10 +2607,19 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
       triggerAutoSave();
     }
 
+    function updateSlidePanX(type, val) {
+      const idx = appState.currentSlideIndex;
+      if (!appState.slideEdits[idx]) appState.slideEdits[idx] = {};
+      if (type === 'top') appState.slideEdits[idx].topPanX = parseInt(val, 10);
+      if (type === 'bottom') appState.slideEdits[idx].bottomPanX = parseInt(val, 10);
+      renderReportSlideCanvas();
+      triggerAutoSave();
+    }
+
     function updateSlideLut(val) {
       const idx = appState.currentSlideIndex;
       if (!appState.slideEdits[idx]) appState.slideEdits[idx] = {};
-      appState.slideEdits[idx].lutFilter = val;
+      appState.slideEdits[idx].lutFilter = val || 'normal';
       renderReportSlideCanvas();
       triggerAutoSave();
     }
@@ -2616,10 +2649,10 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
 
       const slide = appState.slides[appState.currentSlideIndex] || { photos: [] };
       const photos = slide.photos || [];
-      const editConf = appState.slideEdits[appState.currentSlideIndex] || { topPan: 0, bottomPan: 0, topZoom: 1.0, bottomZoom: 1.0, feather: 320, lutFilter: 'normal' };
+      const editConf = appState.slideEdits[appState.currentSlideIndex] || { topPan: 0, bottomPan: 0, topPanX: 0, bottomPanX: 0, topZoom: 1.0, bottomZoom: 1.0, feather: 320, lutFilter: 'normal' };
 
       if (photos.length === 0) drawCanvasPlaceholder(ctx, w, h);
-      else if (photos.length === 1) drawSinglePhotoFit(ctx, photos[0].imgObj, w, h, editConf.topPan, editConf.topZoom, editConf.lutFilter);
+      else if (photos.length === 1) drawSinglePhotoFit(ctx, photos[0].imgObj, w, h, editConf.topPan, editConf.topPanX, editConf.topZoom, editConf.lutFilter);
       else drawSeamlessDualPhotoCollage(ctx, photos[0].imgObj, photos[1].imgObj, w, h, editConf);
 
       if (appState.currentSlideIndex === 0 && appState.showReportFrame !== false) drawReportFormalFrame(ctx, w, h);
@@ -2647,11 +2680,11 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
       else ctx.filter = "none";
     }
 
-    function drawSinglePhotoFit(ctx, img, w, h, panY, zoom, lut) {
+    function drawSinglePhotoFit(ctx, img, w, h, panY, panX, zoom, lut) {
       ctx.save(); applyLutFilterToContext(ctx, lut);
       const scale = Math.max(w / img.width, h / img.height) * Math.max(1.0, zoom || 1.0);
       const dw = img.width * scale, dh = img.height * scale;
-      ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2 + (panY || 0), dw, dh);
+      ctx.drawImage(img, (w - dw) / 2 + (panX || 0), (h - dh) / 2 + (panY || 0), dw, dh);
       ctx.restore();
     }
 
@@ -2666,7 +2699,7 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
       ctx.save(); applyLutFilterToContext(ctx, conf.lutFilter);
       const scaleBot = Math.max(w / imgBottom.width, ((h - fadeStart) + 60) / imgBottom.height, (h * 0.65) / imgBottom.height) * (conf.bottomZoom || 1.0);
       const bdw = imgBottom.width * scaleBot, bdh = imgBottom.height * scaleBot;
-      ctx.drawImage(imgBottom, (w - bdw) / 2, (h - bdh) + (conf.bottomPan || 0), bdw, bdh);
+      ctx.drawImage(imgBottom, (w - bdw) / 2 + (conf.bottomPanX || 0), (h - bdh) + (conf.bottomPan || 0), bdw, bdh);
       ctx.restore();
 
       const topCanvas = document.createElement('canvas'); topCanvas.width = w; topCanvas.height = h;
@@ -2674,7 +2707,7 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
       tctx.save(); applyLutFilterToContext(tctx, conf.lutFilter);
       const scaleTop = Math.max(w / imgTop.width, (fadeEnd + 60) / imgTop.height, (h * 0.65) / imgTop.height) * (conf.topZoom || 1.0);
       const tdw = imgTop.width * scaleTop, tdh = imgTop.height * scaleTop;
-      tctx.drawImage(imgTop, (w - tdw) / 2, 0 + (conf.topPan || 0), tdw, tdh);
+      tctx.drawImage(imgTop, (w - tdw) / 2 + (conf.topPanX || 0), 0 + (conf.topPan || 0), tdw, tdh);
       tctx.restore();
 
       const maskCanvas = document.createElement('canvas'); maskCanvas.width = w; maskCanvas.height = h;
