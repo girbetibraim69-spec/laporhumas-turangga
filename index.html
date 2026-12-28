@@ -332,13 +332,13 @@
             <div class="space-y-3">
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <label class="block text-xs font-bold text-slate-800 app-label">Tema / Gaya Judul (Slide 1):</label>
+                  <label id="reportFrameLabelText" class="block text-xs font-bold text-slate-800 app-label">Tema / Gaya Judul (Slide 1):</label>
                   <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                    <input type="checkbox" id="toggleShowReportFrame" checked onchange="appState.showReportFrame = this.checked; renderReportSlideCanvas(); triggerAutoSave();" class="w-3.5 h-3.5 rounded text-cyan-600 focus:ring-cyan-500 cursor-pointer">
+                    <input type="checkbox" id="toggleShowReportFrame" checked onchange="toggleCurrentSlideFrame(this.checked)" class="w-3.5 h-3.5 rounded text-cyan-600 focus:ring-cyan-500 cursor-pointer">
                     <span class="text-[11px] font-bold text-cyan-700">Tampilkan Judul</span>
                   </label>
                 </div>
-                <select id="reportFrameSelect" onchange="appState.reportTemplate = this.value; recalculateSlidesFromPhotos(); triggerAutoSave();" class="w-full text-xs font-bold rounded-xl border border-slate-300 p-2.5 bg-white app-input">
+                <select id="reportFrameSelect" onchange="updateCurrentSlideTemplate(this.value)" class="w-full text-xs font-bold rounded-xl border border-slate-300 p-2.5 bg-white app-input">
                   <option value="turangga_glass">1. Kartu Kaca Turangga (Glassmorphism)</option>
                   <option value="bandung_bar_headline">2. Bandung Bar Gradasi (Berita / Headline)</option>
                   <option value="bandung_sticker_blue">3. Bandung Stiker Biru (Ajakan / Tips)</option>
@@ -349,11 +349,14 @@
                   <option value="pasar_beberes_urban">8. Urban Pasar / #BEBERES</option>
                   <option value="ucapan_nasional_script">9. Ucapan Nasional Script (Kanan)</option>
                   <option value="event_brush_orange">10. Event Sport / Brush Oranye</option>
-                  <option value="executive_card">11. Kartu Eksekutif Modern</option>
-                  <option value="admin_banner">12. Banner Administrasi Gelap</option>
-                  <option value="state_official">13. Bingkai Resmi Kenegaraan</option>
-                  <option value="diplomatic_ribbon">14. Pita Diplomatik Samping</option>
-                  <option value="custom_upload">15. Frame Kustom (Upload PNG)</option>
+                  <option value="bandung_drainase_bawah">11. Bandung Drainase (Bawah Putih + Stiker Biru)</option>
+                  <option value="bandung_penghargaan_biru">12. Bandung Penghargaan (Biru Halftone + Badge Hijau)</option>
+                  <option value="bandung_siaga_malam">13. Bandung Siaga 24 Jam (Biru Malam + Highlight)</option>
+                  <option value="executive_card">14. Kartu Eksekutif Modern</option>
+                  <option value="admin_banner">15. Banner Administrasi Gelap</option>
+                  <option value="state_official">16. Bingkai Resmi Kenegaraan</option>
+                  <option value="diplomatic_ribbon">17. Pita Diplomatik Samping</option>
+                  <option value="custom_upload">18. Frame Kustom (Upload PNG)</option>
                 </select>
               </div>
               <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 app-inner-box">
@@ -365,17 +368,17 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-[10px] font-bold text-slate-600 mb-0.5 app-label">Label Pembuka (Opsional):</label>
-                  <input type="text" id="reportBadgeLabelInput" value="" oninput="appState.badgeLabel = this.value; renderReportSlideCanvas(); triggerAutoSave();" placeholder="Contoh: Jadi Wisatawan Asyik," class="w-full text-xs rounded-xl border border-slate-300 p-2 bg-white app-input">
+                  <label class="block text-[10px] font-bold text-slate-600 mb-0.5 app-label">Label Pembuka / Badge Atas (Kosongkan utk sembunyikan):</label>
+                  <input type="text" id="reportBadgeLabelInput" value="" oninput="updateCurrentSlideText('badgeLabel', this.value)" placeholder="Contoh: Kelurahan Turangga / Info Penting" class="w-full text-xs rounded-xl border border-slate-300 p-2 bg-white app-input">
                 </div>
                 <div>
                   <label class="block text-[10px] font-bold text-slate-600 mb-0.5 app-label">Subjudul Singkat (Opsional):</label>
-                  <input type="text" id="reportSubtitleInput" value="" oninput="appState.subTitle = this.value; renderReportSlideCanvas(); triggerAutoSave();" placeholder="Contoh: Jangan lupa tetap tertib & aman!" class="w-full text-xs rounded-xl border border-slate-300 p-2 bg-white app-input">
+                  <input type="text" id="reportSubtitleInput" value="" oninput="updateCurrentSlideText('subTitle', this.value)" placeholder="Contoh: Jangan lupa tetap tertib & aman!" class="w-full text-xs rounded-xl border border-slate-300 p-2 bg-white app-input">
                 </div>
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-800 mb-1 app-label">Teks Judul Utama (Hanya Muncul di Slide 1):</label>
-                <textarea id="reportGlassTitleInput" rows="2" oninput="appState.glassTitle = this.value; renderReportSlideCanvas(); autoGenerateCaption(); triggerAutoSave();" placeholder="Contoh: bebersih lingkungan&#10;(Tekan Enter untuk baris baru)" class="w-full text-xs font-extrabold rounded-xl border border-slate-300 p-2.5 bg-white app-input resize-y leading-relaxed">bebersih lingkungan</textarea>
+                <label id="reportGlassTitleLabel" class="block text-xs font-bold text-slate-800 mb-1 app-label">Teks Judul Utama (Slide 1):</label>
+                <textarea id="reportGlassTitleInput" rows="2" oninput="updateCurrentSlideText('glassTitle', this.value)" placeholder="Contoh: bebersih lingkungan&#10;(Tekan Enter untuk baris baru)" class="w-full text-xs font-extrabold rounded-xl border border-slate-300 p-2.5 bg-white app-input resize-y leading-relaxed">bebersih lingkungan</textarea>
                 <p class="text-[10px] text-slate-400 mt-0.5 app-sub-text">Tips: Tekan <strong>Enter</strong> untuk mengatur perpindahan baris agar judul lebih rapi.</p>
               </div>
               <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 app-inner-box space-y-2.5">
@@ -384,7 +387,7 @@
                     <span class="font-bold text-slate-700 app-label">Ukuran Huruf Judul:</span>
                     <span id="titleFontSizeBadge" class="font-mono font-bold text-cyan-600">40 px</span>
                   </div>
-                  <input type="range" id="titleFontSizeSlider" min="20" max="72" value="40" oninput="updateTitleFontSize(this.value)" class="w-full accent-cyan-600 cursor-pointer">
+                  <input type="range" id="titleFontSizeSlider" min="20" max="96" value="40" oninput="updateTitleFontSize(this.value)" class="w-full accent-cyan-600 cursor-pointer">
                 </div>
 
                 <!-- Pilihan Gaya Font & Format Huruf -->
@@ -2476,11 +2479,63 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
       if (document.getElementById('bottomPanXSlider')) document.getElementById('bottomPanXSlider').value = conf.bottomPanX || 0;
       if (document.getElementById('bottomZoomSlider')) document.getElementById('bottomZoomSlider').value = conf.bottomZoom;
       if (document.getElementById('slideLutSelect')) document.getElementById('slideLutSelect').value = conf.lutFilter;
+
+      // Sinkronisasi Tema & Teks Per-Slide (Slide 1, 2, 3, dst.)
+      const frameLbl = document.getElementById('reportFrameLabelText');
+      const titleLbl = document.getElementById('reportGlassTitleLabel');
+      if (frameLbl) frameLbl.innerText = `Tema / Gaya Judul (Slide ${idx + 1}):`;
+      if (titleLbl) titleLbl.innerText = `Teks Judul Utama (Slide ${idx + 1}):`;
+
+      const showFrame = conf.showFrame !== undefined ? conf.showFrame : (idx === 0 ? appState.showReportFrame !== false : false);
+      const slideTemplate = conf.reportTemplate || (idx === 0 ? appState.reportTemplate : 'turangga_glass');
+      const slideTitle = conf.glassTitle !== undefined ? conf.glassTitle : (idx === 0 ? appState.glassTitle : '');
+      const slideBadge = conf.badgeLabel !== undefined ? conf.badgeLabel : (idx === 0 ? appState.badgeLabel : '');
+      const slideSub = conf.subTitle !== undefined ? conf.subTitle : (idx === 0 ? appState.subTitle : '');
+
+      if (document.getElementById('toggleShowReportFrame')) document.getElementById('toggleShowReportFrame').checked = showFrame;
+      if (document.getElementById('reportFrameSelect')) document.getElementById('reportFrameSelect').value = slideTemplate;
+      if (document.getElementById('reportGlassTitleInput')) document.getElementById('reportGlassTitleInput').value = slideTitle;
+      if (document.getElementById('reportBadgeLabelInput')) document.getElementById('reportBadgeLabelInput').value = slideBadge;
+      if (document.getElementById('reportSubtitleInput')) document.getElementById('reportSubtitleInput').value = slideSub;
+    }
+
+    function toggleCurrentSlideFrame(isChecked) {
+      const idx = appState.currentSlideIndex;
+      if (!appState.slideEdits[idx]) appState.slideEdits[idx] = {};
+      appState.slideEdits[idx].showFrame = isChecked;
+      if (idx === 0) appState.showReportFrame = isChecked;
+      renderReportSlideCanvas();
+      triggerAutoSave();
+    }
+
+    function updateCurrentSlideTemplate(val) {
+      const idx = appState.currentSlideIndex;
+      if (!appState.slideEdits[idx]) appState.slideEdits[idx] = {};
+      appState.slideEdits[idx].reportTemplate = val;
+      if (idx === 0) appState.reportTemplate = val;
+      // Otomatis aktifkan centang Tampilkan Judul saat memilih tema di slide 2+
+      if (idx > 0 && appState.slideEdits[idx].showFrame !== true) {
+        appState.slideEdits[idx].showFrame = true;
+        if (document.getElementById('toggleShowReportFrame')) document.getElementById('toggleShowReportFrame').checked = true;
+      }
+      renderReportSlideCanvas();
+      triggerAutoSave();
+    }
+
+    function updateCurrentSlideText(field, val) {
+      const idx = appState.currentSlideIndex;
+      if (!appState.slideEdits[idx]) appState.slideEdits[idx] = {};
+      appState.slideEdits[idx][field] = val;
+      if (idx === 0) appState[field] = val;
+      renderReportSlideCanvas();
+      if (field === 'glassTitle' && idx === 0) autoGenerateCaption();
+      triggerAutoSave();
     }
 
     function updateCardOpacity(val) {
       appState.cardOpacity = parseInt(val, 10);
-      if (document.getElementById('cardOpacityBadge')) document.getElementById('cardOpacityBadge').innerText = `${val}%`;
+      const badge = document.getElementById('cardOpacityBadge');
+      if (badge) badge.innerText = `${appState.cardOpacity}%`;
       renderReportSlideCanvas();
       triggerAutoSave();
     }
@@ -2655,7 +2710,10 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
       else if (photos.length === 1) drawSinglePhotoFit(ctx, photos[0].imgObj, w, h, editConf.topPan, editConf.topPanX, editConf.topZoom, editConf.lutFilter);
       else drawSeamlessDualPhotoCollage(ctx, photos[0].imgObj, photos[1].imgObj, w, h, editConf);
 
-      if (appState.currentSlideIndex === 0 && appState.showReportFrame !== false) drawReportFormalFrame(ctx, w, h);
+      const shouldShowFrame = editConf.showFrame !== undefined
+        ? editConf.showFrame
+        : (appState.currentSlideIndex === 0 && appState.showReportFrame !== false);
+      if (shouldShowFrame) drawReportFormalFrame(ctx, w, h);
       drawWatermarkAndDots(ctx, w, h);
       drawMultiLogos(ctx, w, h);
     }
@@ -2725,9 +2783,13 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
     }
 
     function drawReportFormalFrame(ctx, w, h) {
-      const template = appState.reportTemplate || 'turangga_glass';
+      const idx = appState.currentSlideIndex;
+      const editConf = appState.slideEdits[idx] || {};
+      const template = editConf.reportTemplate || appState.reportTemplate || 'turangga_glass';
       const opacity = (appState.cardOpacity || 78) / 100;
-      const title = appState.glassTitle || "bebersih lingkungan";
+      const title = editConf.glassTitle !== undefined ? editConf.glassTitle : (appState.glassTitle || "bebersih lingkungan");
+      const badgeLabelVal = editConf.badgeLabel !== undefined ? editConf.badgeLabel : (appState.badgeLabel || "");
+      const subTitleVal = editConf.subTitle !== undefined ? editConf.subTitle : (appState.subTitle || "");
       const fontSize = appState.titleFontSize || 40;
       const lineHeight = Math.round(fontSize * 1.18);
       ctx.save();
@@ -2806,7 +2868,7 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
         }
 
         // Teks Judul Utama
-        const headSize = Math.max(fontSize, 48);
+        const headSize = fontSize;
         const headLH = Math.round(headSize * 1.15);
         const align = getEffectiveTitleAlign('left');
         ctx.textAlign = align;
@@ -2832,27 +2894,27 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
         ctx.fillStyle = topGrad;
         ctx.fillRect(0, 0, w, fadeH);
 
-        // Badge Hijau Atas
-        const bLbl = (appState.badgeLabel || "").trim() || appState.agencyName;
-        ctx.font = "700 28px Inter, sans-serif";
-        const bWidth = Math.min(w - 160, ctx.measureText(bLbl).width + 64);
-        const bX = (w - bWidth) / 2;
+        // Badge Hijau Atas (bisa diubah atau dikosongkan lewat Label Pembuka / Badge Atas)
+        const bLbl = (appState.badgeLabel || "").trim();
         const bY = 148;
-        ctx.fillStyle = "#009f7f";
-        ctx.beginPath(); ctx.roundRect(bX, bY, bWidth, 56, 8); ctx.fill();
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText(bLbl, w / 2, bY + 38);
+        if (bLbl) {
+          ctx.font = "700 28px Inter, sans-serif";
+          const bWidth = Math.min(w - 160, ctx.measureText(bLbl).width + 64);
+          const bX = (w - bWidth) / 2;
+          ctx.fillStyle = "#009f7f";
+          ctx.beginPath(); ctx.roundRect(bX, bY, bWidth, 56, 8); ctx.fill();
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(bLbl, w / 2, bY + 38);
+        }
 
         // Judul Utama dalam Blok Stiker Biru Miring per Baris
-        const sSize = Math.max(fontSize, 52);
+        const sSize = fontSize;
         const sLH = Math.round(sSize * 1.32);
         const align = getEffectiveTitleAlign('center');
         ctx.font = getTitleFontString(sSize);
         const sLines = wrapTextLines(ctx, formatTitleText(title, 'title'), w - 210).slice(0, 3);
-        const startY = bY + 135;
-
-        ctx.save();
+        const startY = bLbl ? bY + 135 : bY + 60;
         ctx.translate(w / 2, startY + ((sLines.length - 1) * sLH) / 2);
         ctx.rotate(-0.025);
         sLines.forEach((l, i) => {
@@ -2912,16 +2974,16 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
           ctx.fillRect(x, y, px - 4, px - 4);
         });
         ctx.globalAlpha = 1;
-
-        ctx.textAlign = "center";
-        // Label Pembuka Hitam
-        const bLbl = (appState.badgeLabel || "").trim() || appState.agencyName;
-        ctx.font = "800 36px Inter, sans-serif";
-        ctx.fillStyle = "#0f172a";
-        ctx.fillText(bLbl, w / 2, 235);
+        // Label Pembuka Hitam (bisa diubah atau dikosongkan)
+        const bLbl = (appState.badgeLabel || "").trim();
+        if (bLbl) {
+          ctx.font = "800 36px Inter, sans-serif";
+          ctx.fillStyle = "#0f172a";
+          ctx.fillText(bLbl, w / 2, 235);
+        }
 
         // Judul Utama Biru Tebal
-        const eSize = Math.max(fontSize, 58);
+        const eSize = fontSize;
         const eLH = Math.round(eSize * 1.15);
         const align = getEffectiveTitleAlign('center');
         ctx.textAlign = align;
@@ -2947,7 +3009,7 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
         ctx.fillStyle = botGrad;
         ctx.fillRect(0, fadeStart, w, h - fadeStart);
 
-        const sSize = Math.max(fontSize, 52);
+        const sSize = fontSize;
         const sLH = Math.round(sSize * 1.24);
         ctx.font = getTitleFontString(sSize);
         const lines = wrapTextLines(ctx, formatTitleText(title, 'title'), w - 180).slice(0, 2);
@@ -3017,7 +3079,7 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
         ctx.fillText("#", cx - 175, cy + 75);
 
         // Teks Judul Biru Tua dengan outline putih tebal
-        const hSize = Math.max(fontSize, 66);
+        const hSize = fontSize;
         const hLH = Math.round(hSize * 1.05);
         ctx.font = getTitleFontString(hSize);
         ctx.textAlign = "left";
@@ -3040,7 +3102,7 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
         ctx.save();
         ctx.translate(w / 2, cy);
         ctx.rotate(-0.08);
-        ctx.font = getTitleFontString(Math.max(fontSize, 68));
+        ctx.font = getTitleFontString(fontSize);
 
         // Bubble Biru (Atas)
         const w1 = Math.max(300, ctx.measureText(l1).width + 90);
@@ -3052,16 +3114,7 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
         ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#ffffff";
         ctx.textAlign = "center";
-        ctx.fillText(l1, -40, -34);
-
-        // Bubble Kuning (Bawah)
-        const w2 = Math.max(320, ctx.measureText(l2).width + 90);
-        ctx.fillStyle = "#facc15";
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 10;
-        ctx.beginPath();
-        ctx.roundRect(-w2 / 2 + 40, -24, w2, 112, 22);
-        ctx.fill(); ctx.stroke();
+        ctx.font = getTitleFontString(fontSize);
         ctx.fillStyle = "#ffffff";
         ctx.textAlign = "center";
         ctx.fillText(l2, 40, 56);
@@ -3137,7 +3190,7 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
         ctx.fillStyle = "#ffffff";
         ctx.fillText(bLbl, w - padR, 210);
 
-        const uSize = Math.max(fontSize, 62);
+        const uSize = fontSize;
         const uLH = Math.round(uSize * 1.12);
         ctx.font = getTitleFontString(uSize);
         const uLines = wrapTextLines(ctx, formatTitleText(title, 'title'), w - 180).slice(0, 2);
@@ -3178,7 +3231,7 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
 
         ctx.save();
         ctx.textAlign = "left";
-        ctx.font = "italic 900 " + Math.max(fontSize, 74) + "px 'Montserrat', sans-serif";
+        ctx.font = "italic 900 " + fontSize + "px 'Montserrat', sans-serif";
         ctx.fillStyle = "#ffffff";
         ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 14;
         wrapTextLines(ctx, formatTitleText(title, 'title'), w - 180).slice(0, 2).forEach((l, i) => {
@@ -3204,6 +3257,200 @@ function respondJson(obj) { return ContentService.createTextOutput(JSON.stringif
           wrapTextLines(ctx, sTxt, w - 180).slice(0, 2).forEach((sl, i) => ctx.fillText(sl, w / 2, h - 135 + (i * 30)));
           ctx.shadowColor = "transparent";
         }
+      } else if (template === 'bandung_drainase_bawah') {
+        // Tema 11: Bandung Drainase / Stiker Biru Bawah (image_0aff3e.jpg)
+        const fadeStart = Math.round(h * 0.44);
+        const botGrad = ctx.createLinearGradient(0, fadeStart, 0, h);
+        botGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+        botGrad.addColorStop(0.28, `rgba(255, 255, 255, ${Math.max(0.88, opacity).toFixed(2)})`);
+        botGrad.addColorStop(1, `rgba(255, 255, 255, ${Math.max(0.96, opacity).toFixed(2)})`);
+        ctx.fillStyle = botGrad;
+        ctx.fillRect(0, fadeStart, w, h - fadeStart);
+
+        // Garis grid tipis pada area putih bawah
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx <= w; gx += 56) {
+          ctx.beginPath(); ctx.moveTo(gx, fadeStart + 120); ctx.lineTo(gx, h); ctx.stroke();
+        }
+        for (let gy = fadeStart + 120; gy <= h; gy += 56) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+
+        // Badge Hijau Tosca (Label Pembuka)
+        const bLbl = (appState.badgeLabel || "").trim();
+        if (bLbl) {
+          ctx.font = "700 32px Inter, sans-serif";
+          const bw = Math.min(w - 140, ctx.measureText(bLbl).width + 64);
+          const bx = (w - bw) / 2;
+          const by = h - 560;
+          ctx.fillStyle = "#00a88f";
+          ctx.shadowColor = "rgba(0, 168, 143, 0.25)"; ctx.shadowBlur = 14;
+          ctx.beginPath(); ctx.roundRect(bx, by, bw, 58, 6); ctx.fill();
+          ctx.shadowColor = "transparent";
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.fillText(bLbl, w / 2, by + 40);
+        }
+
+        // Judul Utama dalam Blok Stiker Biru Miring
+        const sSize = fontSize;
+        const sLH = Math.round(sSize * 1.24);
+        const align = getEffectiveTitleAlign('center');
+        ctx.font = getTitleFontString(sSize);
+        const lines = wrapTextLines(ctx, formatTitleText(title, 'title'), w - 180).slice(0, 2);
+        const startY = h - 385;
+
+        ctx.save();
+        ctx.translate(w / 2, startY);
+        ctx.rotate(-0.02);
+        lines.forEach((l, i) => {
+          const ly = (i - (lines.length - 1) / 2) * sLH;
+          const lw = Math.min(w - 90, ctx.measureText(l).width + 72);
+          ctx.fillStyle = "#00589c";
+          ctx.shadowColor = "rgba(0, 88, 156, 0.22)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 8;
+          ctx.fillRect(-lw / 2, ly - sSize * 0.85, lw, sSize * 1.22);
+          ctx.shadowColor = "transparent";
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = align === 'left' ? 'left' : 'center';
+          ctx.fillText(l, align === 'left' ? -lw / 2 + 36 : 0, ly + sSize * 0.06);
+        });
+        ctx.restore();
+
+        // Subjudul Singkat (Opsional)
+        const sTxt = (appState.subTitle || "").trim();
+        if (sTxt) {
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "600 28px Inter, sans-serif";
+          const subStartY = h - 195;
+          wrapTextLines(ctx, sTxt, w - 140).slice(0, 3).forEach((l, i) => {
+            ctx.fillText(l, w / 2, subStartY + (i * 38));
+          });
+        }
+      } else if (template === 'bandung_penghargaan_biru') {
+        // Tema 12: Bandung Penghargaan (Biru Halftone + Badge Hijau - image_0afac1.jpg)
+        const topGrad = ctx.createLinearGradient(0, 0, 0, h);
+        topGrad.addColorStop(0, `rgba(0, 88, 156, ${Math.max(0.88, opacity).toFixed(2)})`);
+        topGrad.addColorStop(0.55, `rgba(0, 110, 182, ${Math.max(0.80, opacity * 0.92).toFixed(2)})`);
+        topGrad.addColorStop(1, "rgba(0, 88, 156, 0.22)");
+        ctx.fillStyle = topGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Pola titik halftone halus di area atas
+        ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+        for (let hx = 24; hx < w; hx += 34) {
+          for (let hy = 120; hy < h * 0.65; hy += 34) {
+            ctx.beginPath(); ctx.arc(hx, hy, 4, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Badge Hijau Tosca (Label Pembuka)
+        const bLbl = (appState.badgeLabel || "").trim();
+        let nextY = 275;
+        if (bLbl) {
+          ctx.font = "700 32px Inter, sans-serif";
+          const bw = Math.min(w - 140, ctx.measureText(bLbl).width + 64);
+          const bx = (w - bw) / 2;
+          const by = 185;
+          ctx.fillStyle = "#00a88f";
+          ctx.beginPath(); ctx.roundRect(bx, by, bw, 58, 8); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.fillText(bLbl, w / 2, by + 40);
+          nextY = by + 135;
+        }
+
+        // Judul Utama Putih Tebal
+        const pSize = fontSize;
+        const pLH = Math.round(pSize * 1.15);
+        const align = getEffectiveTitleAlign('center');
+        ctx.textAlign = align;
+        ctx.fillStyle = "#ffffff";
+        ctx.font = getTitleFontString(pSize);
+        const pLines = wrapTextLines(ctx, formatTitleText(title, 'title'), w - 120).slice(0, 3);
+        const tx = align === 'left' ? 70 : w / 2;
+        pLines.forEach((l, i) => ctx.fillText(l, tx, nextY + (i * pLH)));
+
+        // Subjudul Putih
+        const sTxt = (appState.subTitle || "").trim();
+        if (sTxt) {
+          ctx.textAlign = align;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+          ctx.font = "600 28px Inter, sans-serif";
+          const subY = nextY + (pLines.length * pLH) + 28;
+          wrapTextLines(ctx, sTxt, w - 150).slice(0, 3).forEach((l, i) => ctx.fillText(l, tx, subY + (i * 38)));
+        }
+
+        // Aksen kotak kuning lembut kiri bawah
+        ctx.fillStyle = "rgba(212, 222, 46, 0.85)";
+        ctx.fillRect(36, h - 180, 46, 46);
+        ctx.fillRect(102, h - 125, 42, 42);
+      } else if (template === 'bandung_siaga_malam') {
+        // Tema 13: Bandung Siaga 24 Jam (Biru Malam + Highlight - image_0af73f.jpg)
+        const nightGrad = ctx.createLinearGradient(0, 0, 0, h);
+        nightGrad.addColorStop(0, `rgba(12, 48, 130, ${Math.max(0.84, opacity).toFixed(2)})`);
+        nightGrad.addColorStop(0.62, `rgba(15, 58, 150, ${Math.max(0.55, opacity * 0.72).toFixed(2)})`);
+        nightGrad.addColorStop(1, "rgba(10, 30, 88, 0.28)");
+        ctx.fillStyle = nightGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Pola titik halftone di sisi kanan atas
+        ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+        for (let hx = Math.round(w * 0.45); hx < w; hx += 28) {
+          for (let hy = 40; hy < h * 0.55; hy += 28) {
+            ctx.beginPath(); ctx.arc(hx, hy, 5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        const padX = 76;
+        let curY = Math.round(h * 0.30);
+        const align = getEffectiveTitleAlign('left');
+        const tx = align === 'center' ? w / 2 : padX;
+
+        // Label Pembuka dalam Blok Highlight Biru Muda
+        const bLbl = (appState.badgeLabel || "").trim();
+        if (bLbl) {
+          ctx.font = "800 44px Inter, sans-serif";
+          const bw = Math.min(w - padX * 2, ctx.measureText(bLbl).width + 32);
+          const bx = align === 'center' ? (w - bw) / 2 : padX - 8;
+          ctx.fillStyle = "#0ea5e9";
+          ctx.fillRect(bx, curY - 42, bw, 58);
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = align === 'center' ? 'center' : 'left';
+          ctx.fillText(bLbl, align === 'center' ? w / 2 : bx + 16, curY + 2);
+          curY += 86;
+        }
+
+        // Judul Utama Putih Tebal
+        const nSize = fontSize;
+        const nLH = Math.round(nSize * 1.16);
+        ctx.textAlign = align;
+        ctx.fillStyle = "#ffffff";
+        ctx.font = getTitleFontString(nSize);
+        const nLines = wrapTextLines(ctx, formatTitleText(title, 'title'), w - padX * 2).slice(0, 3);
+        nLines.forEach((l, i) => ctx.fillText(l, tx, curY + (i * nLH)));
+        curY += (nLines.length * nLH) + 22;
+
+        // Subjudul Putih
+        const sTxt = (appState.subTitle || "").trim();
+        if (sTxt) {
+          ctx.textAlign = align;
+          ctx.fillStyle = "rgba(241, 245, 249, 0.95)";
+          ctx.font = "500 28px Inter, sans-serif";
+          const sLines = wrapTextLines(ctx, sTxt, w - padX * 2).slice(0, 3);
+          sLines.forEach((l, i) => ctx.fillText(l, tx, curY + (i * 38)));
+          curY += (sLines.length * 38) + 24;
+        }
+
+        // Garis tipis putih aksen bawah teks
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 4;
+        const lineStart = align === 'center' ? (w - 300) / 2 : padX;
+        ctx.beginPath();
+        ctx.moveTo(lineStart, curY);
+        ctx.lineTo(lineStart + 300, curY);
+        ctx.stroke();
       } else if (template === 'executive_card') {
         const cw = 820, ch = 280, cx = (w - cw) / 2, cy = (h - ch) / 2;
         ctx.fillStyle = `rgba(255, 255, 255, ${opacity.toFixed(2)})`;
